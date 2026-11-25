@@ -1,0 +1,71 @@
+{% extends 'index.html' %}
+{% block content %}
+<h3 class="mb-3">All Examination Bookings</h3>
+
+<form method="GET" class="row g-2 mb-3">
+    <div class="col-md-5">
+        <input type="text" name="q" value="{{ q }}" class="form-control"
+            placeholder="Search by Student Name or Booking ID">
+    </div>
+    <div class="col-md-3">
+        <select name="view" class="form-select">
+            <option value="all" {% if view=='all' %}selected{% endif %}>All Bookings</option>
+            <option value="historical" {% if view=='historical' %}selected{% endif %}>Historical Only
+                (Completed/Cancelled)</option>
+        </select>
+    </div>
+    <div class="col-md-2"><button type="submit" class="btn btn-dark w-100">Search / Filter</button></div>
+    <div class="col-md-2"><a href="{{ url_for('admin_bookings') }}" class="btn btn-outline-secondary w-100">Reset</a>
+    </div>
+</form>
+
+<table class="table table-bordered bg-white shadow-sm align-middle">
+    <thead class="table-dark">
+        <tr>
+            <th>Booking ID</th>
+            <th>Student</th>
+            <th>Examination</th>
+            <th>Current Slot</th>
+            <th>Booked On</th>
+            <th>Status</th>
+            <th>Reschedule</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for b in bookings %}
+        <tr>
+            <td>{{ b.id }}</td>
+            <td>{{ b.student.name }} (ID: {{ b.student.id }})</td>
+            <td>{{ b.slot.examination.exam_name if b.slot and b.slot.examination else 'N/A' }}</td>
+            <td>Slot #{{ b.slot.id }} ({{ b.slot.date }} {{ b.slot.start_time }})</td>
+            <td>{{ b.booking_date }}</td>
+            <td>{{ b.status }}</td>
+            <td>
+                {% if b.status == 'Booked' %}
+                <form method="POST" action="{{ url_for('admin_reschedule_booking', booking_id=b.id) }}"
+                    class="d-flex gap-1">
+                    <select name="new_slot_id" class="form-select form-select-sm" required>
+                        <option value="">Select new slot...</option>
+                        {% for s in all_slots %}
+                        {% if s.examination_id == b.slot.examination_id and s.id != b.slot_id and s.available_seats > 0
+                        and s.status == 'Available' %}
+                        <option value="{{ s.id }}">Slot #{{ s.id }} ({{ s.date }} {{ s.start_time }} | {{
+                            s.available_seats }} left)</option>
+                        {% endif %}
+                        {% endfor %}
+                    </select>
+                    <button type="submit" class="btn btn-sm btn-warning">Move</button>
+                </form>
+                {% else %}
+                <span class="text-muted">N/A</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="7" class="text-center">No bookings found.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

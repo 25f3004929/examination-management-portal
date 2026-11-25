@@ -1,0 +1,77 @@
+{% extends 'index.html' %}
+{% block content %}
+
+<h3 class="mb-3">Manage Examiners</h3>
+
+<!-- Add Examiner -->
+<div class="card p-3 mb-4 shadow-sm">
+    <h5>Add New Examiner (Pre-Approved)</h5>
+    <form method="POST" class="row g-2">
+        <div class="col-md-3"><input type="text" name="name" class="form-control" placeholder="Full Name" required>
+        </div>
+        <div class="col-md-3"><input type="email" name="email" class="form-control" placeholder="Email" required></div>
+        <div class="col-md-2"><input type="text" name="department" class="form-control" placeholder="Department"
+                required></div>
+        <div class="col-md-2"><input type="text" name="contact_details" class="form-control" placeholder="Contact"
+                required></div>
+        <div class="col-md-2"><input type="password" name="password" class="form-control" placeholder="Password"
+                required></div>
+        <div class="col-12 mt-2"><button type="submit" class="btn btn-primary">Add Examiner</button></div>
+    </form>
+</div>
+
+<!-- Search and filter  -->
+<form method="GET" class="row g-2 mb-3">
+    <div class="col-md-8">
+        <input type="text" name="q" value="{{ q }}" class="form-control"
+            placeholder="Search examiner by Name or Examiner ID">
+    </div>
+    <div class="col-md-2"><button type="submit" class="btn btn-dark w-100">Search</button></div>
+    <div class="col-md-2"><a href="{{ url_for('admin_examiners') }}" class="btn btn-outline-secondary w-100">Reset</a>
+    </div>
+</form>
+
+<table class="table table-bordered bg-white shadow-sm">
+    <thead class="table-dark">
+        <tr>
+            <th>Examiner ID</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Department</th>
+            <th>Contact</th>
+            <th>Status</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for ex in examiners %}
+        <tr>
+            <td>{{ ex.id }}</td>
+            <td>{{ ex.name }}</td>
+            <td>{{ ex.user.email }}</td>
+            <td>{{ ex.department }}</td>
+            <td>{{ ex.contact_details }}</td>
+            <td><strong>{{ ex.status }}</strong></td>
+            <td class="d-flex gap-2">
+                {% if ex.status != 'Approved' %}
+                <form method="POST" action="{{ url_for('admin_examiner_status', profile_id=ex.id) }}">
+                    <input type="hidden" name="status" value="Approved">
+                    <button type="submit" class="btn btn-sm btn-success">Approve</button>
+                </form>
+                {% endif %}
+                {% if ex.status != 'Deactivated' %}
+                <form method="POST" action="{{ url_for('admin_examiner_status', profile_id=ex.id) }}">
+                    <input type="hidden" name="status" value="Deactivated">
+                    <button type="submit" class="btn btn-sm btn-danger">Deactivate</button>
+                </form>
+                {% endif %}
+            </td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="7" class="text-center">No examiners found.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

@@ -1,5 +1,49 @@
 {% extends 'index.html' %}
 {% block content %}
-<h2>Admin Dashboard</h2>
-<p>Welcome, {{ session.get('user_name') }}.</p>
+<h2 class="mb-4">Admin Dashboard</h2>
+
+<div class="row g-3">
+    <div class="col-md-4">
+        <div class="card p-3 shadow-sm">
+            <h6>Total Courses</h6>
+            <h2>{{ stats.courses }}</h2>
+            <a href="{{ url_for('admin_courses') }}">Manage Courses</a>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-3 shadow-sm">
+            <h6>Total Examinations</h6>
+            <h2>{{ stats.examinations }}</h2>
+            <a href="{{ url_for('admin_exams') }}">Manage Examinations</a>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-3 shadow-sm">
+            <h6>Total Examiners</h6>
+            <h2>{{ stats.examiners }}</h2>
+            <a href="{{ url_for('admin_examiners') }}">Manage Examiners</a>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-3 shadow-sm">
+            <h6>Total Students</h6>
+            <h2>{{ stats.students }}</h2>
+            <a href="{{ url_for('admin_students') }}">View &amp; Search Students</a>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-3 shadow-sm">
+            <h6>Total Examination Slots</h6>
+            <h2>{{ stats.slots }}</h2>
+            <a href="{{ url_for('admin_slots') }}">View &amp; Reassign Slots</a>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-3 shadow-sm">
+            <h6>Total Bookings</h6>
+            <h2>{{ stats.bookings }}</h2>
+            <a href="{{ url_for('admin_bookings') }}">Manage Bookings</a>
+        </div>
+    </div>
+</div>
 {% endblock %}

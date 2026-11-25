@@ -1,0 +1,63 @@
+{% extends 'index.html' %}
+{% block content %}
+<h3 class="mb-3">Manage Courses</h3>
+
+<div class="card p-3 mb-4 shadow-sm">
+    <h5>Create New Course</h5>
+    <form method="POST" class="row g-2">
+        <div class="col-md-3">
+            <input type="text" name="course_code" class="form-control" placeholder="Course Code (e.g. CS101)" required>
+        </div>
+        <div class="col-md-4">
+            <input type="text" name="course_name" class="form-control" placeholder="Course Name" required>
+        </div>
+        <div class="col-md-3">
+            <select name="status" class="form-select">
+                <option value="Active">Active</option>
+                <option value="Inactive">Inactive</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-primary w-100">Add Course</button>
+        </div>
+        <div class="col-12">
+            <input type="text" name="description" class="form-control" placeholder="Description (optional)">
+        </div>
+    </form>
+</div>
+
+<table class="table table-bordered bg-white shadow-sm">
+    <thead class="table-dark">
+        <tr>
+            <th>ID</th>
+            <th>Code</th>
+            <th>Name</th>
+            <th>Description</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for c in courses %}
+        <tr>
+            <td>{{ c.id }}</td>
+            <td>{{ c.course_code }}</td>
+            <td>{{ c.course_name }}</td>
+            <td>{{ c.description }}</td>
+            <td>{{ c.status }}</td>
+            <td class="d-flex gap-2">
+                <a href="{{ url_for('admin_edit_course', course_id=c.id) }}" class="btn btn-sm btn-warning">Edit</a>
+                <form method="POST" action="{{ url_for('admin_delete_course', course_id=c.id) }}">
+                    <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                </form>
+            </td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="6" class="text-center">No courses yet.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}

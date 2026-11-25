@@ -1,0 +1,76 @@
+{% extends 'index.html' %}
+{% block content %}
+
+<!-- edit examination -->
+
+<div class="card p-4 shadow-sm col-md-8 mx-auto">
+    <h4 class="mb-3">Edit Examination #{{ exam.id }}</h4>
+    <form method="POST" class="row g-3">
+        <div class="col-md-6">
+            <label class="form-label">Course</label>
+            <select name="course_id" class="form-select" required>
+                {% for c in courses %}
+                <option value="{{ c.id }}" {% if c.id==exam.course_id %}selected{% endif %}>
+                    {{ c.course_code }} - {{ c.course_name }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Exam Name</label>
+            <input type="text" name="exam_name" class="form-control" value="{{ exam.exam_name }}" required>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Type</label>
+            <select name="exam_type" class="form-select">
+                {% for t in ['Viva', 'Practical', 'Project Demo', 'Assessment'] %}
+                <option value="{{ t }}" {% if exam.exam_type==t %}selected{% endif %}>{{ t }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Duration (mins)</label>
+            <input type="number" name="duration" class="form-control" value="{{ exam.duration }}" required>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Max Marks</label>
+            <input type="number" name="max_marks" class="form-control" value="{{ exam.max_marks }}" required>
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label">Slot Creation Start</label>
+            <input type="date" name="slot_creation_start" class="form-control" value="{{ exam.slot_creation_start }}"
+                required>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Slot Creation End</label>
+            <input type="date" name="slot_creation_end" class="form-control" value="{{ exam.slot_creation_end }}"
+                required>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Slot Booking Start</label>
+            <input type="date" name="slot_booking_start" class="form-control" value="{{ exam.slot_booking_start }}"
+                required>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Slot Booking End</label>
+            <input type="date" name="slot_booking_end" class="form-control" value="{{ exam.slot_booking_end }}"
+                required>
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label">Status</label>
+            <select name="status" class="form-select">
+                {% for st in ['Draft', 'Slot Creation', 'Booking Open', 'Closed', 'Completed'] %}
+                <option value="{{ st }}" {% if exam.status==st %}selected{% endif %}>{{ st }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-12">
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+            <a href="{{ url_for('admin_exams') }}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

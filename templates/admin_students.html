@@ -1,0 +1,39 @@
+{% extends 'index.html' %}
+{% block content %}
+<h3 class="mb-3">Registered Students</h3>
+
+<form method="GET" class="row g-2 mb-3">
+    <div class="col-md-8">
+        <input type="text" name="q" value="{{ q }}" class="form-control"
+            placeholder="Search student by Name or Student ID">
+    </div>
+    <div class="col-md-2"><button type="submit" class="btn btn-dark w-100">Search</button></div>
+    <div class="col-md-2"><a href="{{ url_for('admin_students') }}" class="btn btn-outline-secondary w-100">Reset</a>
+    </div>
+</form>
+
+<table class="table table-bordered bg-white shadow-sm">
+    <thead class="table-dark">
+        <tr>
+            <th>Student ID</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Total Bookings</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for s in students %}
+        <tr>
+            <td>{{ s.id }}</td>
+            <td>{{ s.name }}</td>
+            <td>{{ s.email }}</td>
+            <td>{{ s.bookings|length }}</td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="4" class="text-center">No students found.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
