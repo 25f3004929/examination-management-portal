@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime,date
 from functools import wraps
 from sqlalchemy import or_
 from flask import (
@@ -13,7 +13,8 @@ from flask import (
 from werkzeug.security import generate_password_hash, check_password_hash
 from models import (
     db, User, ExaminerProfile, Course,
-    Examination, ExaminationRubric, ExaminationSlot, Booking
+    Examination, ExaminationRubric, ExaminationSlot, Booking,
+    Evaluation
 )
 
 app = Flask(__name__)
@@ -156,7 +157,20 @@ def logout():
 
 # role restricted dashboard
 
-#admin dashboard and management
+
+
+
+
+
+
+
+
+
+
+
+
+#-----------admin dashboard and management--------------
+
 @app.route('/admin/dashboard')
 @role_required('Admin')
 def admin_dashboard():
@@ -170,7 +184,10 @@ def admin_dashboard():
     }
     return render_template('admin_dashboard.html', stats=stats)
 
+
 #courses : create,view,edit,delete
+
+#course view and create
 @app.route('/admin/courses', methods=['GET','POST'])
 @role_required('Admin')
 def admin_courses():
@@ -198,6 +215,7 @@ def admin_courses():
     courses = Course.query.all()
     return render_template('admin_courses.html', courses = courses)
 
+#course edit
 @app.route('/admin/courses/<int:course_id>/edit', methods=['GET','POST'])
 @role_required('Admin')
 def admin_edit_course(course_id):
@@ -222,6 +240,7 @@ def admin_edit_course(course_id):
     
     return render_template('admin_edit_course.html', course=course)
 
+#course delete
 @app.route('/admin/courses/<int:course_id>/delete', methods=['POST'])
 @role_required('Admin')
 def admin_delete_course(course_id):
@@ -236,7 +255,10 @@ def admin_delete_course(course_id):
     flash('Course deleted', 'info')
     return redirect(url_for('admin_courses'))
 
+
 # Examinations adn timeline
+
+#exam view and create
 @app.route('/admin/exams', methods=['GET', 'POST'])
 @role_required('Admin')
 def admin_exams():
@@ -287,6 +309,7 @@ def admin_exams():
 
     return render_template('admin_exams.html', exams=exams, courses=courses, q=q, view=view)
 
+#exam edit
 @app.route('/admin/exams/<int:exam_id>/edit', methods=['GET', 'POST'])
 @role_required('Admin')
 def admin_edit_exam(exam_id):
@@ -320,6 +343,7 @@ def admin_edit_exam(exam_id):
     courses = Course.query.all()
     return render_template('admin_edit_exam.html', exam=exam, courses=courses)
 
+# exam status
 @app.route('/admin/exams/<int:exam_id>/status', methods=['POST'])
 @role_required('Admin')
 def admin_exam_status(exam_id):
@@ -333,6 +357,7 @@ def admin_exam_status(exam_id):
         flash(f'"{exam.exam_name}" status changed to {new_status}.', 'success')
     return redirect(url_for('admin_exams'))
 
+#exam delete
 @app.route('/admin/exams/<int:exam_id>/delete', methods=['POST'])
 @role_required('Admin')
 def admin_delete_exam(exam_id):
@@ -351,7 +376,10 @@ def admin_delete_exam(exam_id):
     return redirect(url_for('admin_exams'))
 
 
+
 #exmaniation Rubrics
+
+#rubrics view and create
 @app.route('/admin/exams/<int:exam_id>/rubrics', methods=['GET', 'POST'])
 @role_required('Admin')
 def admin_rubrics(exam_id):
@@ -372,7 +400,7 @@ def admin_rubrics(exam_id):
 
     return render_template('admin_rubrics.html', exam=exam)
 
-
+#rubric edit
 @app.route('/admin/rubrics/<int:rubric_id>/edit', methods=['GET', 'POST'])
 @role_required('Admin')
 def admin_edit_rubric(rubric_id):
@@ -389,6 +417,7 @@ def admin_edit_rubric(rubric_id):
 
     return render_template('admin_edit_rubric.html', rubric=rubric)
 
+#rubric delete
 @app.route('/admin/rubrics/<int:rubric_id>/delete', methods=['POST'])
 @role_required('Admin')
 def admin_delete_rubric(rubric_id):
@@ -399,7 +428,10 @@ def admin_delete_rubric(rubric_id):
     flash('Rubric criterion removed.', 'info')
     return redirect(url_for('admin_rubrics', exam_id=exam_id))
 
+
 #examiners : add, view, search, approve, deactivate
+
+# view ,create and search examiner
 @app.route('/admin/examiners', methods=['GET', 'POST'])
 @role_required('Admin')
 def admin_examiners():
@@ -447,7 +479,7 @@ def admin_examiners():
     examiners = query.all()
     return render_template('admin_examiners.html', examiners=examiners, q=q)
 
-
+# examiner status : approve, deactivate
 @app.route('/admin/examiners/<int:profile_id>/status', methods=['POST'])
 @role_required('Admin')
 def admin_examiner_status(profile_id):
@@ -477,8 +509,8 @@ def admin_students():
     students = query.all()
     return render_template('admin_students.html', students=students, q=q)
 
-# Examinatin slots : view and reassign examiner
 
+# Examinatin slots : view and reassign examiner
 @app.route('/admin/slots')
 @role_required('Admin')
 def admin_slots():
@@ -503,8 +535,10 @@ def admin_change_slot_examiner(slot_id):
     flash(f'Slot #{slot.id} reassigned to {new_examiner.name}.', 'success')
     return redirect(url_for('admin_slots'))
 
+
 # Booking : view, search, historical, reschedule
 
+# booking view and search
 @app.route('/admin/bookings')
 @role_required('Admin')
 def admin_bookings():
@@ -526,6 +560,7 @@ def admin_bookings():
     all_slots = ExaminationSlot.query.all()
     return render_template('admin_bookings.html', bookings=bookings, all_slots=all_slots, q=q, view=view)
 
+# booking reschedule
 @app.route('/admin/bookings/<int:booking_id>/reschedule', methods=['POST'])
 @role_required('Admin')
 def admin_reschedule_booking(booking_id):
@@ -558,12 +593,342 @@ def admin_reschedule_booking(booking_id):
     return redirect(url_for('admin_bookings'))
 
 
-    
+
+
+
+
+
+
+
+
+
+
+
+
+#--------------- Examiner Dashboard Management -------------------
+
+def get_approved_examiner():
+    profile = ExaminerProfile.query.filter_by(user_id = session.get('user_id')).first()
+    if not profile or profile.status != 'Approved':
+        return None
+    return profile
+
 @app.route('/examiner/dashboard')
 @role_required('Examiner')
 def examiner_dashboard():
-    return render_template('examiner_dashboard.html')
+    profile = get_approved_examiner()
 
+    if not profile:
+        session.clear()
+        flash('Your examiner account is not approved or has been deactivated.', 'danger')
+        return redirect(url_for('login'))
+
+    assigned_exams = Examination.query.filter(Examination.status != 'Draft').all()
+    my_slots = ExaminationSlot.query.filter_by(examiner_id = profile.id).all()
+
+    slot_ids = [s.id for s in my_slots]
+
+    if slot_ids:
+        booked_count = Booking.query.filter(
+            Booking.slot_id.in_(slot_ids),
+            Booking.status.in_(['Booked', 'Completed'])
+        ).count()
+
+        pending_evaluations = Booking.query.filter(
+            Booking.slot_id.in_(slot_ids),
+            Booking.status == 'Booked'
+        ).count()
+    else:
+        booked_count = 0
+        pending_evaluations = 0
+
+    stats = {
+        'assigned_exams': len(assigned_exams),
+        'created_slots': len(my_slots),
+        'students_booked': booked_count,
+        'pending_evaluations': pending_evaluations
+    }
+    
+    return render_template(
+        'examiner_dashboard.html',
+        stats=stats,
+        assigned_exams=assigned_exams,
+        today=date.today()
+    )
+
+# Update Examiner Profile
+@app.route('/examiner/profile', methods=['GET', 'POST'])
+@role_required('Examiner')
+def examiner_profile():
+    profile = get_approved_examiner()
+    if not profile:
+        session.clear()
+        flash('Access denied: Account not approved.', 'danger')
+        return redirect(url_for('login'))
+
+    if request.method == 'POST':
+        new_name = request.form.get('name').strip()
+
+        profile.name = new_name
+        profile.department = request.form.get('department').strip()
+        profile.contact_details = request.form.get('contact_details').strip()
+
+        profile.user.name = new_name
+        session['user_name'] = new_name
+
+        db.session.commit()
+        flash('Profile updated successfully.', 'success')
+        return redirect(url_for('examiner_profile'))
+
+    return render_template('examiner_profile.html', profile=profile)
+
+# create and view examination slots
+@app.route('/examiner/slots', methods=['GET', 'POST'])
+@role_required('Examiner')
+def examiner_slots():
+    profile = get_approved_examiner()
+    if not profile:
+        session.clear()
+        flash('Access denied: Account not approved.', 'danger')
+        return redirect(url_for('login'))
+
+    today = date.today()
+
+    if request.method == 'POST':
+        exam_id = int(request.form.get('examination_id'))
+        exam = db.get_or_404(Examination, exam_id)
+
+        if exam.status != 'Slot Creation' or not (exam.slot_creation_start <= today <= exam.slot_creation_end):
+            flash('Slot creation is currently closed for this examination.', 'danger')
+            return redirect(url_for('examiner_slots'))
+
+        slot_date = datetime.strptime(request.form.get('date'), '%Y-%m-%d').date()
+
+        start_time = datetime.strptime(request.form.get('start_time'), '%H:%M').time()
+        end_time = datetime.strptime(request.form.get('end_time'), '%H:%M').time()
+        max_capacity = int(request.form.get('max_capacity'))
+
+        if start_time >= end_time:
+            flash('End time must be after start time.', 'danger')
+            return redirect(url_for('examiner_slots'))
+
+        if max_capacity < 1:
+            flash('Maximum capacity must be at least 1.', 'danger')
+            return redirect(url_for('examiner_slots'))
+
+        slot = ExaminationSlot(
+            examination_id=exam.id,
+            examiner_id=profile.id,
+            date=slot_date,
+            start_time=start_time,
+            end_time=end_time,
+            max_capacity=max_capacity,
+            available_seats=max_capacity,
+            status='Available'
+        )
+
+        db.session.add(slot)
+        db.session.commit()
+        flash('Examination slot created successfully.', 'success')
+
+        return redirect(url_for('examiner_slots'))
+
+
+    open_exams = Examination.query.filter(
+        Examination.status == 'Slot Creation',
+        Examination.slot_creation_start <= today,
+        Examination.slot_creation_end >= today
+    ).all()
+
+    my_slots = ExaminationSlot.query.filter_by(examiner_id=profile.id).all()
+    
+    return render_template('examiner_slots.html', slots=my_slots, open_exams=open_exams, today=today)
+
+# update slots : before booking starts
+@app.route('/examiner/slots/<int:slot_id>/edit', methods=['GET', 'POST'])
+@role_required('Examiner')
+def examiner_edit_slot(slot_id):
+    profile = get_approved_examiner()
+    if not profile:
+        session.clear()
+        return redirect(url_for('login'))
+
+    slot = db.get_or_404(ExaminationSlot, slot_id)
+
+    if slot.examiner_id != profile.id:
+        flash('Access denied: You can only edit your own examination slots.', 'danger')
+        return redirect(url_for('examiner_slots'))
+
+    # Block editing once student booking starts or if any booking already exists
+    exam = slot.examination
+    if exam.status in ['Booking Open', 'Closed', 'Completed'] or date.today() >= exam.slot_booking_start or slot.bookings:
+        flash('Cannot edit this slot because student booking has already started.', 'warning')
+        return redirect(url_for('examiner_slots'))
+
+    if request.method == 'POST':
+        slot_date = datetime.strptime(request.form.get('date'), '%Y-%m-%d').date()
+        start_time = datetime.strptime(request.form.get('start_time'), '%H:%M').time()
+        end_time = datetime.strptime(request.form.get('end_time'), '%H:%M').time()
+        max_capacity = int(request.form.get('max_capacity'))
+
+        if start_time >= end_time:
+            flash('End time must be after start time.', 'danger')
+            return redirect(url_for('examiner_edit_slot', slot_id=slot.id))
+
+        slot.date = slot_date
+        slot.start_time = start_time
+        slot.end_time = end_time
+        slot.max_capacity = max_capacity
+        slot.available_seats = max_capacity
+
+        db.session.commit()
+
+        flash('Examination slot updated.', 'success')
+        return redirect(url_for('examiner_slots'))
+
+    return render_template('examiner_edit_slot.html', slot=slot)
+
+# remove slots : before booking starts
+@app.route('/examiner/slots/<int:slot_id>/delete', methods=['POST'])
+@role_required('Examiner')
+def examiner_delete_slot(slot_id):
+    profile = get_approved_examiner()
+    if not profile:
+        session.clear()
+        return redirect(url_for('login'))
+
+    slot = db.get_or_404(ExaminationSlot, slot_id)
+
+    if slot.examiner_id != profile.id:
+        flash('Access denied: You can only delete your own examination slots.', 'danger')
+        return redirect(url_for('examiner_slots'))
+
+
+    exam = slot.examination
+    if exam.status in ['Booking Open', 'Closed', 'Completed'] or date.today() >= exam.slot_booking_start or slot.bookings:
+        flash('Cannot remove this slot after student booking has started.', 'warning')
+        return redirect(url_for('examiner_slots'))
+
+    db.session.delete(slot)
+    db.session.commit()
+    flash('Examination slot removed.', 'info')
+    return redirect(url_for('examiner_slots'))
+
+#View booked students for a slot
+@app.route('/examiner/slots/<int:slot_id>/students')
+@role_required('Examiner')
+def examiner_slot_students(slot_id):
+    profile = get_approved_examiner()
+    if not profile:
+        session.clear()
+        return redirect(url_for('login'))
+
+    slot = db.get_or_404(ExaminationSlot, slot_id)
+
+    # OWNERSHIP GATE
+    if slot.examiner_id != profile.id:
+        flash('Access denied: You can only view students booked into your own slots.', 'danger')
+        return redirect(url_for('examiner_slots'))
+
+    return render_template('examiner_slot_students.html', slot=slot)
+
+# Evaluation student using rubrics
+@app.route('/examiner/bookings/<int:booking_id>/evaluate', methods=['GET', 'POST'])
+@role_required('Examiner')
+def examiner_evaluate_booking(booking_id):
+    profile = get_approved_examiner()
+    if not profile:
+        session.clear()
+        return redirect(url_for('login'))
+
+    booking = db.get_or_404(Booking, booking_id)
+
+    if booking.slot.examiner_id != profile.id:
+        flash('Access denied: You can only evaluate students booked into your own slots.', 'danger')
+        return redirect(url_for('examiner_slots'))
+
+    if booking.status == 'Cancelled':
+        flash('Cannot evaluate a cancelled booking.', 'warning')
+        return redirect(url_for('examiner_slot_students', slot_id=booking.slot_id))
+
+    exam = booking.slot.examination
+    rubrics = exam.rubrics
+
+    if request.method == 'POST':
+
+        if rubrics:
+            for r in rubrics:
+                marks = float(request.form.get(f'marks_{r.id}', 0))
+                remarks = request.form.get(f'remarks_{r.id}', '').strip()
+
+                if marks < 0 or marks > r.max_marks:
+                    flash(f'Marks for "{r.criterion_name}" must be between 0 and {r.max_marks}.', 'danger')
+                    return redirect(url_for('examiner_evaluate_booking', booking_id=booking.id))
+
+                existing = Evaluation.query.filter_by(booking_id=booking.id, rubric_id=r.id).first()
+                if existing:
+                    existing.marks_obtained = marks
+                    existing.remarks = remarks
+                else:
+                    db.session.add(Evaluation(
+                        booking_id=booking.id,
+                        rubric_id=r.id,
+                        marks_obtained=marks,
+                        remarks=remarks
+                    ))
+        else:
+            marks = float(request.form.get('overall_marks', 0))
+            remarks = request.form.get('overall_remarks', '').strip()
+            if marks < 0 or marks > exam.max_marks:
+                flash(f'Marks must be between 0 and {exam.max_marks}.', 'danger')
+                return redirect(url_for('examiner_evaluate_booking', booking_id=booking.id))
+
+            existing = Evaluation.query.filter_by(booking_id=booking.id, rubric_id=None).first()
+            if existing:
+                existing.marks_obtained = marks
+                existing.remarks = remarks
+            else:
+                db.session.add(Evaluation(
+                    booking_id=booking.id,
+                    rubric_id=None,
+                    marks_obtained=marks,
+                    remarks=remarks
+                ))
+
+        # Mark booking as Completed so it no longer shows up under "Pending Evaluations"
+        booking.status = 'Completed'
+        db.session.commit()
+        flash(f'Evaluation submitted for {booking.student.name}.', 'success')
+        return redirect(url_for('examiner_slot_students', slot_id=booking.slot_id))
+
+    # Build a dictionary {rubric_id: Evaluation} so the HTML form can pre-fill existing marks when editing
+    existing_evals = {ev.rubric_id: ev for ev in booking.evaluations}
+    return render_template(
+        'examiner_evaluate.html',
+        booking=booking,
+        exam=exam,
+        rubrics=rubrics,
+        existing_evals=existing_evals
+    )
+
+
+
+
+
+
+
+
+
+
+
+
+
+#---------- Student Dashboard Management -------------------
+def get_student_profile():
+    profile = User.query.filter_by(user_id = session.get('user_id')).first()
+    if not profile:
+        return None
+    return profile
 
 @app.route('/student/dashboard')
 @role_required('Student')

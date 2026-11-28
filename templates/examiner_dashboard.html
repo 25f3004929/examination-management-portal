@@ -1,5 +1,71 @@
 {% extends 'index.html' %}
 {% block content %}
-<h2>Examiner Dashboard</h2>
-<p>Welcome, {{ session.get('user_name') }}.</p>
+<h2 class="mb-4">Examiner Dashboard</h2>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card p-3 shadow-sm">
+            <h6>Assigned Examinations</h6>
+            <h2>{{ stats.assigned_exams }}</h2>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card p-3 shadow-sm">
+            <h6>Created Slots</h6>
+            <h2>{{ stats.created_slots }}</h2>
+            <a href="{{ url_for('examiner_slots') }}">Manage Slots</a>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card p-3 shadow-sm">
+            <h6>Students Booked</h6>
+            <h2>{{ stats.students_booked }}</h2>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card p-3 shadow-sm">
+            <h6>Pending Evaluations</h6>
+            <h2>{{ stats.pending_evaluations }}</h2>
+            <a href="{{ url_for('examiner_slots') }}">View &amp; Evaluate</a>
+        </div>
+    </div>
+</div>
+
+
+<h4 class="mb-3">Assigned Examinations</h4>
+<table class="table table-bordered bg-white shadow-sm align-middle">
+    <thead class="table-dark">
+        <tr>
+            <th>Exam</th>
+            <th>Course</th>
+            <th>Type &amp; Marks</th>
+            <th>Slot Creation Window</th>
+            <th>Status</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for e in assigned_exams %}
+        <tr>
+            <td><strong>{{ e.exam_name }}</strong></td>
+            <td>{{ e.course.course_code }} - {{ e.course.course_name }}</td>
+            <td>{{ e.exam_type }} | {{ e.duration }} mins | {{ e.max_marks }} marks</td>
+            <td>{{ e.slot_creation_start }} to {{ e.slot_creation_end }}</td>
+            <td>{{ e.status }}</td>
+            <td>
+                {% if e.status == 'Slot Creation' and e.slot_creation_start <= today <=e.slot_creation_end %} <a
+                    href="{{ url_for('examiner_slots') }}" class="btn btn-sm btn-primary">Create Slot</a>
+                    {% else %}
+                    <span class="text-muted small">Slot creation closed</span>
+                    {% endif %}
+            </td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="6" class="text-center">No examinations assigned yet.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
 {% endblock %}

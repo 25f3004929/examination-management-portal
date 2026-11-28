@@ -1,0 +1,50 @@
+{% extends 'index.html' %}
+{% block content %}
+
+<div class="card p-4 shadow-sm col-md-8 mx-auto">
+
+    <h4 class="mb-1">Evaluate Student: {{ booking.student.name }}</h4>
+
+    <p class="text-muted mb-4">Exam: {{ exam.exam_name }} (Max Marks: {{ exam.max_marks }})</p>
+
+    <form method="POST">
+        {% if rubrics %}
+        {% for r in rubrics %}
+        {% set prev = existing_evals.get(r.id) %}
+        <div class="border rounded p-3 mb-3 bg-light">
+            <h6>{{ r.criterion_name }} <span class="text-muted small">(Max: {{ r.max_marks }} | Weightage: {{
+                    r.weightage }}%)</span></h6>
+            {% if r.description %}<p class="small text-muted mb-2">{{ r.description }}</p>{% endif %}
+            <div class="row g-2">
+                <div class="col-md-4">
+                    <label class="form-label small">Marks Obtained</label>
+                    <input type="number" step="0.5" min="0" max="{{ r.max_marks }}" name="marks_{{ r.id }}"
+                        class="form-control" value="{{ prev.marks_obtained if prev else '' }}" required>
+                </div>
+                <div class="col-md-8">
+                    <label class="form-label small">Remarks</label>
+                    <input type="text" name="remarks_{{ r.id }}" class="form-control"
+                        value="{{ prev.remarks if prev else '' }}" placeholder="Feedback for this criterion">
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+        {% else %}
+        {% set prev = existing_evals.get(None) %}
+        <div class="mb-3">
+            <label class="form-label">Overall Marks (Max: {{ exam.max_marks }})</label>
+            <input type="number" step="0.5" min="0" max="{{ exam.max_marks }}" name="overall_marks" class="form-control"
+                value="{{ prev.marks_obtained if prev else '' }}" required>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Remarks</label>
+            <textarea name="overall_remarks" class="form-control">{{ prev.remarks if prev else '' }}</textarea>
+        </div>
+        {% endif %}
+
+
+        <button type="submit" class="btn btn-success">Submit Evaluation</button>
+        <a href="{{ url_for('examiner_slot_students', slot_id=booking.slot_id) }}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+{% endblock %}

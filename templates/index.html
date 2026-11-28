@@ -29,6 +29,13 @@
         <a href="{{ url_for('admin_slots') }}" class="btn btn-sm btn-outline-dark">Slots</a>
         <a href="{{ url_for('admin_bookings') }}" class="btn btn-sm btn-outline-dark">Bookings</a>
     </div>
+
+    {% elif session.get('role') == 'Examiner' %}
+    <div class="bg-white border-bottom py-2 px-4 d-flex flex-wrap gap-2">
+        <a href="{{ url_for('examiner_dashboard') }}" class="btn btn-sm btn-outline-dark">Dashboard</a>
+        <a href="{{ url_for('examiner_slots') }}" class="btn btn-sm btn-outline-dark">My Slots &amp; Evaluations</a>
+        <a href="{{ url_for('examiner_profile') }}" class="btn btn-sm btn-outline-dark">Update Profile</a>
+    </div>
     {% endif %}
 
     <div class="container mt-4">
