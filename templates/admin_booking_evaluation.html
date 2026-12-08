@@ -1,0 +1,45 @@
+{% extends 'index.html' %}
+{% block content %}
+<div class="card p-4 shadow-sm col-md-8 mx-auto">
+
+    <h3 class="mb-1">Evaluation Record — Booking #{{ booking.id }}</h3>
+    
+    <p class="text-muted mb-3">
+        Student: <strong>{{ booking.student.name }}</strong> (ID: {{ booking.student.id }}) |
+        Exam: <strong>{{ booking.slot.examination.exam_name }}</strong> |
+        Examiner: {{ booking.slot.examiner.name }} |
+        Date: {{ booking.slot.date }}
+    </p>
+
+    <div class="alert alert-success">
+        <strong>Total Marks Obtained:</strong> {{ total_marks }} / {{ booking.slot.examination.max_marks }}
+    </div>
+
+    <table class="table table-bordered bg-white">
+        <thead class="table-dark">
+            <tr>
+                <th>Criterion</th>
+                <th>Marks Obtained</th>
+                <th>Max Marks</th>
+                <th>Remarks</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for ev in booking.evaluations %}
+            <tr>
+                <td>{{ ev.rubric.criterion_name if ev.rubric else 'Overall Evaluation' }}</td>
+                <td>{{ ev.marks_obtained }}</td>
+                <td>{{ ev.rubric.max_marks if ev.rubric else booking.slot.examination.max_marks }}</td>
+                <td>{{ ev.remarks or '-' }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="4" class="text-center">No evaluation records found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <a href="{{ url_for('admin_bookings') }}" class="btn btn-secondary">Back to Bookings</a>
+</div>
+{% endblock %}

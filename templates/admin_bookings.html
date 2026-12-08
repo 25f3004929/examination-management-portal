@@ -33,6 +33,7 @@
     </thead>
     <tbody>
         {% for b in bookings %}
+
         <tr>
             <td>{{ b.id }}</td>
             <td>{{ b.student.name }} (ID: {{ b.student.id }})</td>
@@ -42,6 +43,7 @@
             <td>{{ b.status }}</td>
             <td>
                 {% if b.status == 'Booked' %}
+
                 <form method="POST" action="{{ url_for('admin_reschedule_booking', booking_id=b.id) }}"
                     class="d-flex gap-1">
                     <select name="new_slot_id" class="form-select form-select-sm" required>
@@ -56,12 +58,21 @@
                     </select>
                     <button type="submit" class="btn btn-sm btn-warning">Move</button>
                 </form>
+
+                {% elif b.status == 'Completed' %}
+
+                <a href="{{ url_for('admin_booking_evaluation', booking_id=b.id) }}" class="btn btn-sm btn-success">View Evaluation</a>
+
                 {% else %}
-                <span class="text-muted">N/A</span>
+
+                <span class="text-muted">Cancelled</span>
+
                 {% endif %}
             </td>
         </tr>
+
         {% else %}
+
         <tr>
             <td colspan="7" class="text-center">No bookings found.</td>
         </tr>

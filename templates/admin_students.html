@@ -19,6 +19,7 @@
             <th>Name</th>
             <th>Email</th>
             <th>Total Bookings</th>
+            <th>History</th>
         </tr>
     </thead>
     <tbody>
@@ -28,10 +29,13 @@
             <td>{{ s.name }}</td>
             <td>{{ s.email }}</td>
             <td>{{ s.bookings|length }}</td>
+            <td>
+                <a href="{{ url_for('admin_student_history', student_id=s.id) }}" class="btn btn-sm btn-primary">View History</a>
+            </td>
         </tr>
         {% else %}
         <tr>
-            <td colspan="4" class="text-center">No students found.</td>
+            <td colspan="5" class="text-center">No students found.</td>
         </tr>
         {% endfor %}
     </tbody>

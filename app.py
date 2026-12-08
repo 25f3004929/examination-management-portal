@@ -23,8 +23,8 @@ app.config['SECRET_KEY'] = 'emp-dev-secret-key'
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///emp.db'
 
 # configuring auto reload on the browser to se live updates
-app.config['TEMPLATES_AUTO_RELOAD'] = True
-app.config['SEND_FILE_MAX_AGE_DEFAULT'] = 0
+# app.config['TEMPLATES_AUTO_RELOAD'] = True
+# app.config['SEND_FILE_MAX_AGE_DEFAULT'] = 0
 
 db.init_app(app)
 
@@ -57,7 +57,7 @@ def role_required(allowed_role):
         return wrapper
     return decorator
 
-# Authentication Routes
+# region AUTHENTICATION ROUTES 
 
 @app.route('/')
 def home():
@@ -158,20 +158,11 @@ def logout():
     flash('You have been logged out.', 'info')
     return redirect(url_for('login'))
 
+# endregion
 
 # role restricted dashboard
 
-
-
-
-
-
-
-
-
-
-
-
+# region ADMIN 
 
 #-----------admin dashboard and management--------------
 
@@ -569,10 +560,21 @@ def admin_bookings():
 @role_required('Admin')
 def admin_reschedule_booking(booking_id):
     booking = db.get_or_404(Booking, booking_id)
+
+    if booking.status != 'Booked':
+        flash('Only active (Booked) bookings can be rescheduled.', 'warning')
+        return redirect(url_for('admin_bookings'))
+
     old_slot = booking.slot
     new_slot_id = int(request.form.get('new_slot_id'))
     new_slot = db.get_or_404(ExaminationSlot, new_slot_id)
 
+
+    if new_slot.examination_id != old_slot.examination_id:
+        flash('Booking can only be rescheduled to another slot of the same examination.', 'danger')
+        return redirect(url_for('admin_bookings'))
+
+    
     if new_slot.id == old_slot.id:
         flash('Booking is already in that slot.', 'warning')
         return redirect(url_for('admin_bookings'))
@@ -597,16 +599,55 @@ def admin_reschedule_booking(booking_id):
     return redirect(url_for('admin_bookings'))
 
 
+# admin view of evaluation marks & remarks for a completed booking
+@app.route('/admin/bookings/<int:booking_id>/evaluation')
+@role_required('Admin')
+def admin_booking_evaluation(booking_id):
+    booking = db.get_or_404(Booking, booking_id)
+
+    if booking.status != 'Completed':
+        flash('This booking has not been evaluated yet.', 'info')
+        return redirect(url_for('admin_bookings'))
+
+    total_marks = sum(ev.marks_obtained for ev in booking.evaluations)
+    return render_template('admin_booking_evaluation.html', booking=booking, total_marks=total_marks)
 
 
+# Admin view of complete examination & boking history for one specific student
+@app.route('/admin/students/<int:student_id>/history')
+@role_required('Admin')
+def admin_student_history(student_id):
+
+    student = db.get_or_404(User, student_id)
+
+    if student.role != 'Student':
+        flash('Selected user is not a student.', 'warning')
+        return redirect(url_for('admin_students'))
+
+    bookings = (
+        Booking.query
+        .join(ExaminationSlot, Booking.slot_id == ExaminationSlot.id)
+        .filter(Booking.student_id == student.id)
+        .order_by(ExaminationSlot.date.desc(), ExaminationSlot.start_time.desc())
+        .all()
+    )
+
+    marks_map = {
+        b.id: sum(ev.marks_obtained for ev in b.evaluations)
+        for b in bookings
+    }
+
+    return render_template(
+        'admin_student_history.html',
+        student=student,
+        bookings=bookings,
+        marks_map=marks_map
+    )
+
+# endregion
 
 
-
-
-
-
-
-
+# region EXAMINER 
 
 
 #--------------- Examiner Dashboard Management -------------------
@@ -915,17 +956,10 @@ def examiner_evaluate_booking(booking_id):
         existing_evals=existing_evals
     )
 
+# endregion
 
 
-
-
-
-
-
-
-
-
-
+#  region STUDENT 
 
 #---------- Student Dashboard Management -------------------
 
@@ -1223,6 +1257,7 @@ def student_result(booking_id):
     return render_template('student_result.html', booking=booking, total_marks=total_marks)
 
 
+# endregion
 
 if __name__ == '__main__':
     app.run(

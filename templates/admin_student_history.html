@@ -1,0 +1,54 @@
+{% extends 'index.html' %}
+{% block content %}
+
+<h3 class="mb-1">Examination &amp; Booking History: {{ student.name }}</h3>
+
+<p class="text-muted mb-3">Student ID: {{ student.id }} | Email: {{ student.email }}</p>
+
+<table class="table table-bordered bg-white shadow-sm align-middle">
+    <thead class="table-dark">
+        <tr>
+            <th>Booking ID</th>
+            <th>Examination</th>
+            <th>Slot Date &amp; Time</th>
+            <th>Examiner</th>
+            <th>Status</th>
+            <th>Marks / Details</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for b in bookings %}
+
+        <tr>
+            <td>{{ b.id }}</td>
+            <td>{{ b.slot.examination.exam_name }} ({{ b.slot.examination.course.course_code }})</td>
+            <td>{{ b.slot.date }} | {{ b.slot.start_time.strftime('%H:%M') }} - {{ b.slot.end_time.strftime('%H:%M') }}
+            </td>
+            <td>{{ b.slot.examiner.name }}</td>
+            <td>{{ b.status }}</td>
+            <td>
+                {% if b.status == 'Completed' %}
+
+                <strong>{{ marks_map.get(b.id, 0) }} / {{ b.slot.examination.max_marks }}</strong>
+                <a href="{{ url_for('admin_booking_evaluation', booking_id=b.id) }}"
+                    class="btn btn-sm btn-outline-success ms-2">View</a>
+
+                {% else %}
+
+                <span class="text-muted">-</span>
+
+                {% endif %}
+
+            </td>
+        </tr>
+
+        {% else %}
+        <tr>
+            <td colspan="6" class="text-center">This student has no booking history yet.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<a href="{{ url_for('admin_students') }}" class="btn btn-secondary">Back to Students</a>
+{% endblock %}
