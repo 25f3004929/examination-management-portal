@@ -1,5 +1,92 @@
 {% extends 'index.html' %}
 {% block content %}
-<h2>Student Dashboard</h2>
-<p>Welcome, {{ session.get('user_name') }}.</p>
+<h2 class="mb-4">Student Dashboard</h2>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card p-3 shadow-sm">
+            <h6>Available Examinations</h6>
+            <h2>{{ stats.available_exams }}</h2>
+            <a href="{{ url_for('student_exams') }}">Browse &amp; Book</a>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card p-3 shadow-sm">
+            <h6>Available Slots</h6>
+            <h2>{{ stats.available_slots }}</h2>
+            <a href="{{ url_for('student_exams') }}">View Slots</a>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card p-3 shadow-sm">
+            <h6>Upcoming Exams</h6>
+            <h2>{{ stats.upcoming_exams }}</h2>
+            <a href="{{ url_for('student_bookings') }}">View Schedule</a>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card p-3 shadow-sm">
+            <h6>Published Results</h6>
+            <h2>{{ stats.published_results }}</h2>
+            <a href="{{ url_for('student_bookings') }}">View Results</a>
+        </div>
+    </div>
+</div>
+
+
+<h4 class="mb-3">Upcoming Examination Schedule</h4>
+<table class="table table-bordered bg-white shadow-sm align-middle mb-4">
+    <thead class="table-dark">
+        <tr>
+            <th>Exam</th>
+            <th>Course</th>
+            <th>Date &amp; Time</th>
+            <th>Examiner</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for b in upcoming_bookings %}
+        <tr>
+            <td><strong>{{ b.slot.examination.exam_name }}</strong></td>
+            <td>{{ b.slot.examination.course.course_code }}</td>
+            <td>{{ b.slot.date }} || {{ b.slot.start_time.strftime('%H:%M') }} -{{ b.slot.end_time.strftime('%H:%M') }}
+            </td>
+            <td>{{ b.slot.examiner.name }}</td>
+            <td><span class="badge bg-primary">{{ b.status }}</span></td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="5" class="text-center">No upcoming examinations booked.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+
+<h4 class="mb-3">Recent Published Results</h4>
+<table class=" table table-bordered bg-white shadow-sm align-middle">
+    <thead class="table-dark">
+        <tr>
+            <th>Exam</th>
+            <th>Date</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for b in completed_bookings %}
+        <tr>
+            <td>{{ b.slot.examination.exam_name}}</td>
+            <td>{{ b.slot.date }}</td>
+            <td><a href="{{url_for('student_result', booking_id=b.id)}}" class="btn btn-sm btn-success">View Result
+                    &amp; feedback</a></td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="3" class="text-center">No Result Published yet</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
 {% endblock %}

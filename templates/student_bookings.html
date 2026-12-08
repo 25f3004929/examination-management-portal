@@ -1,0 +1,90 @@
+{% extends 'index.html' %}
+{% block content %}
+<h3 class="mb-3">My Examination Schedule (Active Bookings)</h3>
+
+<table class="table table-bordered bg-white shadow-sm align-middle mb-5">
+    <thead class="table-dark">
+        <tr>
+            <th>Booking ID</th>
+            <th>Examination</th>
+            <th>Date &amp; Time</th>
+            <th>Examiner</th>
+            <th>Booked On</th>
+            <th>Status</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for b in active_bookings %}
+        <tr>
+            <td>{{ b.id }}</td>
+            <td>{{ b.slot.examination.exam_name }} ({{ b.slot.examination.course.course_code }})</td>
+            <td>{{ b.slot.date }} | {{ b.slot.start_time.strftime('%H:%M') }} - {{ b.slot.end_time.strftime('%H:%M') }}
+            </td>
+            <td>{{ b.slot.examiner.name }}</td>
+            <td>{{ b.booking_date }}</td>
+            <td><span class="badge bg-primary">{{ b.status }}</span></td>
+            <td>
+                {% if b.slot.examination.status == 'Booking Open' and today <= b.slot.examination.slot_booking_end %}
+                    <form method="POST" action="{{ url_for('student_cancel_booking', booking_id=b.id) }}">
+                    <button type="submit" class="btn btn-sm btn-danger">Cancel Booking</button>
+                    </form>
+                    {% else %}
+                    <span class="text-muted small">Deadline passed</span>
+                    {% endif %}
+            </td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="7" class="text-center">No active bookings.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+
+
+<h3 class="mb-3">Examination History &amp; Results</h3>
+<table class="table table-bordered bg-white shadow-sm align-middle">
+    <thead class="table-dark">
+        <tr>
+            <th>Booking ID</th>
+            <th>Examination</th>
+            <th>Date</th>
+            <th>Examiner</th>
+            <th>Status</th>
+            <th>Result</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for b in history_bookings %}
+        <tr>
+            <td>{{ b.id }}</td>
+            <td>{{ b.slot.examination.exam_name }} ({{ b.slot.examination.course.course_code }})</td>
+            <td>{{ b.slot.date }}</td>
+            <td>{{ b.slot.examiner.name }}</td>
+            <td>
+                {% if b.status == 'Completed' %}
+                <span class="badge bg-success">Completed</span>
+                {% else %}
+                <span class="badge bg-secondary">Cancelled</span>
+                {% endif %}
+            </td>
+            <td>
+                {% if b.status == 'Completed' %}
+                <a href="{{ url_for('student_result', booking_id=b.id) }}" class="btn btn-sm btn-success">View Result
+                    &amp; Feedback</a>
+                {% else %}
+                <span class="text-muted">N/A</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="6" class="text-center">No past examination records yet.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}

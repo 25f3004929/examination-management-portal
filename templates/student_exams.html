@@ -1,0 +1,67 @@
+{% extends 'index.html' %}
+{% block content %}
+
+<h3 class="mb-3">Available Examination</h3>
+
+<form method="GET" class="row g-2 mb-3">
+    <div class="col-md-4">
+        <input type="text" name="q" value="{{q}}" class="form-control" placeholder="Search by exam name or course...">
+    </div>
+    <div class="col-md-3">
+        <select name="exam_type" class="form-select">
+            <option value="">All Types</option>
+            {% for t in ['Viva', 'Practical' ,'Project Demo', 'Assessment'] %}
+            <option value="{{ t }}" {% if exam_type == t %}selected{% endif %}>{{ t }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-3">
+        <select name="status" class="form-select">
+            <option value="">All Statuses</option>
+            {% for st in [ 'Slot Creation', 'Booking Open', 'Closed', 'Completed'] %}
+            <option value="{{ st }}" {% if status_filter==st %}selected{% endif %}>{{ st }}</option>
+            {%endfor%}
+        </select>
+    </div>
+    <div class="col-md-1">
+        <button type="submit" class="btn btn-dark w-100">Filter</button>
+    </div>
+    <div class="col-md-1">
+        <a href="{{ url_for('student_exams') }}" class="btn btn-outline-secondary w-100">Reset</a>
+    </div>
+</form>
+
+
+<table class="table table-bordered bg-white shadow-sm align-middle">
+    <thead class="table-dark">
+        <tr>
+            <th>Examination</th>
+            <th>Course</th>
+            <th>Type &amp; Marks</th>
+            <th>Booking Window</th>
+            <th>Status</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for e in exams %}
+        <tr>
+            <td><strong>{{e.exam_name}}</strong></td>
+            <td>{{e.course.course_code}} - {{e.course.course_name}}</td>
+            <td>{{e.exam_type}} || {{e.duration}} mins | {{e.max_marks}} marks
+            </td>
+            <td>{{e.slot_booking_start}} to {{e.slot_booking_end}}</td>
+            <td>{{e.status}}</td>
+            <td>
+                <a href="{{url_for('student_exam_slots', exam_id = e.id)}}" class="btn btn-sm btn-primary">View Slots</a>
+            </td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="6" class="text-center">No Examination match your search.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}
